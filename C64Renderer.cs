@@ -1,29 +1,32 @@
 ﻿using System;
 using System.Drawing;
 using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
 
 namespace C64PreviewHandler
 {
     public static class C64Renderer
     {
+        // Helper to slice arrays safely on older .NET versions
+        private static byte[] GetChunk(byte[] source, int offset, int length)
+        {
+            byte[] chunk = new byte[length];
+            Array.Copy(source, offset, chunk, 0, length);
+            return chunk;
+        }
+
         public static Bitmap RenderPrg(byte[] data)
         {
-            // Parse Logic based on your JS: parsePRG
-            // Structure: LoadAddr(2) + ColRam(1000) + Scr1(1000) + ColorBlock(24) + SpriteMap(5120) + Bitmap(8000)
-
             int offset = 2; // Skip Load Address
 
-            // Safety check for file size
             if (data.Length < 15146) return CreateErrorBitmap("Invalid PRG Size");
 
-            var colram = new ArraySegment<byte>(data, offset, 1000); offset += 1000;
-            var scr1 = new ArraySegment<byte>(data, offset, 1000); offset += 1000;
-            var colorBlock = new ArraySegment<byte>(data, offset, 24); offset += 24;
-            var spritemap = new ArraySegment<byte>(data, offset, 5120); offset += 5120;
-            var bitmap = new ArraySegment<byte>(data, offset, 8000);
+            // FIX 2: Use GetChunk instead of ArraySegment to avoid indexing errors
+            var colram = GetChunk(data, offset, 1000); offset += 1000;
+            var scr1 = GetChunk(data, offset, 1000); offset += 1000;
+            var colorBlock = GetChunk(data, offset, 24); offset += 24;
+            var spritemap = GetChunk(data, offset, 5120); offset += 5120;
+            var bitmap = GetChunk(data, offset, 8000);
 
-            // Extract Colors
             byte bg = colorBlock[0];
             byte mc1 = colorBlock[4];
             byte mc2 = colorBlock[5];
@@ -32,15 +35,13 @@ namespace C64PreviewHandler
             byte[] commonColors = { bg, mc1, mc2 };
 
             Bitmap finalImg = new Bitmap(320, 200);
+            BitmapData bmpData = finalImg.LockBits(new Rectangle(0, 0, 320, 200), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
 
-            // Fast pixel manipulation
-            BitmapData bits = finalImg.LockBits(new Rectangle(0, 0, 320, 200), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
-
-            // 1. Render Background (Bitmap Mode)
             int bitmapReadPtr = 0;
+
             unsafe
             {
-                byte* ptr = (byte*)bits.Scan0;
+                byte* ptr = (byte*)bmpData.Scan0;
 
                 for (int yb = 0; yb < 25; yb++)
                 {
@@ -50,7 +51,6 @@ namespace C64PreviewHandler
                         int sVal = scr1[blockIdx];
                         int cVal = colram[blockIdx];
 
-                        // Palette lookups
                         Color[] blockPals = new Color[] {
                             C64Palette.Pepto[commonColors[0] & 0xF],
                             C64Palette.Pepto[(sVal >> 4) & 0xF],
@@ -64,10 +64,9 @@ namespace C64PreviewHandler
                             for (int p = 0; p < 4; p++)
                             {
                                 int shift = (3 - p) * 2;
-                                int bitsVal = (bByte >> shift) & 3;
-                                Color c = blockPals[bitsVal];
+                                int pixelBits = (bByte >> shift) & 3;
+                                Color c = blockPals[pixelBits];
 
-                                // Draw double pixel (Multicolor mode width)
                                 int px = (xb * 4 + p) * 2;
                                 int py = yb * 8 + y;
 
@@ -78,7 +77,7 @@ namespace C64PreviewHandler
                     }
                 }
 
-                // 2. Render Sprites
+                // Sprites
                 Color sprMC1 = C64Palette.Pepto[commonColors[1] & 0xF];
                 Color sprMC2 = C64Palette.Pepto[commonColors[2] & 0xF];
 
@@ -90,8 +89,6 @@ namespace C64PreviewHandler
                         Color sColor = C64Palette.Pepto[sprColors[sx] & 0xF];
                         int baseX = 64 + sx * 24;
                         int baseY = sy * 21;
-
-                        // Debug offset logic from JS
                         if (sy >= 5) baseY -= 1;
 
                         for (int r = 0; r < 21; r++)
@@ -106,10 +103,11 @@ namespace C64PreviewHandler
                                 byte sByte = spritemap[sIdx * 64 + dataRow * 3 + b];
                                 for (int p = 0; p < 4; p++)
                                 {
-                                    int bits = (sByte >> ((3 - p) * 2)) & 3;
-                                    if (bits == 0) continue; // Transparent
+                                    // FIX 3: Renamed variable to 'spriteBits' to avoid collision
+                                    int spriteBits = (sByte >> ((3 - p) * 2)) & 3;
+                                    if (spriteBits == 0) continue;
 
-                                    Color col = (bits == 1) ? sprMC1 : (bits == 3) ? sprMC2 : sColor;
+                                    Color col = (spriteBits == 1) ? sprMC1 : (spriteBits == 3) ? sprMC2 : sColor;
                                     int px = baseX + (b * 4 + p) * 2;
 
                                     if (px < 320)
@@ -124,32 +122,29 @@ namespace C64PreviewHandler
                 }
             }
 
-            finalImg.UnlockBits(bits);
+            finalImg.UnlockBits(bmpData);
             return finalImg;
         }
 
         public static Bitmap RenderBin(byte[] data)
         {
-            // Parse Logic based on exportBIN
-            // Load Addr (2) + Bitmap (8000) + Screen (1000) + Color (1000) + XtraData (2)
-
             if (data.Length < 10004) return CreateErrorBitmap("Invalid BIN Size");
 
             int offset = 2;
-            var bitmap = new ArraySegment<byte>(data, offset, 8000); offset += 8000;
-            var scr1 = new ArraySegment<byte>(data, offset, 1000); offset += 1000;
-            var colram = new ArraySegment<byte>(data, offset, 1000); offset += 1000;
-
-            // Xtra data: BG is at offset, Border is at offset+1
+            var bitmap = GetChunk(data, offset, 8000); offset += 8000;
+            var scr1 = GetChunk(data, offset, 1000); offset += 1000;
+            var colram = GetChunk(data, offset, 1000); offset += 1000;
             byte bgIndex = data[offset];
 
             Bitmap finalImg = new Bitmap(320, 200);
-            BitmapData bits = finalImg.LockBits(new Rectangle(0, 0, 320, 200), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+
+            // FIX 3: Renamed to bmpData to avoid collision with 'bits' integer later
+            BitmapData bmpData = finalImg.LockBits(new Rectangle(0, 0, 320, 200), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
 
             int ptrRead = 0;
             unsafe
             {
-                byte* ptr = (byte*)bits.Scan0;
+                byte* ptr = (byte*)bmpData.Scan0;
 
                 for (int yb = 0; yb < 25; yb++)
                 {
@@ -167,8 +162,9 @@ namespace C64PreviewHandler
                             byte byteVal = bitmap[ptrRead++];
                             for (int p = 0; p < 4; p++)
                             {
-                                int bitsVal = (byteVal >> ((3 - p) * 2)) & 3;
-                                Color color = pals[bitsVal];
+                                // FIX 3: Renamed 'bits' to 'pixelBits'
+                                int pixelBits = (byteVal >> ((3 - p) * 2)) & 3;
+                                Color color = pals[pixelBits];
 
                                 int px = (xb * 4 + p) * 2;
                                 int py = yb * 8 + y;
@@ -180,13 +176,13 @@ namespace C64PreviewHandler
                     }
                 }
             }
-            finalImg.UnlockBits(bits);
+            finalImg.UnlockBits(bmpData);
             return finalImg;
         }
 
         private static unsafe void SetPixelUnsafe(byte* scan0, int x, int y, Color c)
         {
-            // Assuming Format32bppArgb and 320 width
+            if (x < 0 || x >= 320 || y < 0 || y >= 200) return;
             byte* pixel = scan0 + (y * 320 * 4) + (x * 4);
             pixel[0] = c.B;
             pixel[1] = c.G;

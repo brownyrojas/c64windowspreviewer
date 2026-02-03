@@ -21,6 +21,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -49,9 +50,6 @@
     <Compile Include="C64Palette.cs" />
     <Compile Include="C64PreviewControl.cs">
       <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="C64PreviewControl.Designer.cs">
-      <DependentUpon>C64PreviewControl.cs</DependentUpon>
     </Compile>
     <Compile Include="C64PreviewHandler.cs" />
     <Compile Include="C64Renderer.cs" />

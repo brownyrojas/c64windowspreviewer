@@ -2,15 +2,35 @@
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using SharpShell.SharpPreviewHandler;
 
 namespace C64PreviewHandler
 {
-    public partial class C64PreviewControl : UserControl
+    // We inherit from PreviewHandlerControl, which works with SharpShell.
+    public class C64PreviewControl : PreviewHandlerControl
     {
+        // We declare the PictureBox here so we can access it later
+        private PictureBox pb;
+
         public C64PreviewControl()
         {
-            InitializeComponent();
-            this.BackColor = Color.FromArgb(20, 20, 20); // Dark background
+            // REMOVED: InitializeComponent(); 
+            // Reason: If you didn't create a .Designer.cs file, this method doesn't exist.
+            // We will build the UI manually below.
+
+            // 1. Initialize the PictureBox
+            pb = new PictureBox();
+
+            // 2. Set the Background Color on the PictureBox itself (Fixes your logic error)
+            pb.BackColor = Color.FromArgb(20, 20, 20);
+
+            // 3. Configure Docking and Sizing
+            pb.Dock = DockStyle.Fill;
+            pb.SizeMode = PictureBoxSizeMode.Zoom;
+            pb.Name = "pictureBox1";
+
+            // 4. Add it to the PreviewHandlerControl's controls
+            this.Controls.Add(pb);
         }
 
         public void LoadFile(string filePath)
@@ -33,13 +53,21 @@ namespace C64PreviewHandler
 
                 if (bmp != null)
                 {
-                    if (pictureBox1.Image != null) pictureBox1.Image.Dispose();
-                    pictureBox1.Image = bmp;
+                    // Clean up old image if one exists to free memory
+                    if (pb.Image != null)
+                    {
+                        var old = pb.Image;
+                        pb.Image = null;
+                        old.Dispose();
+                    }
+
+                    pb.Image = bmp;
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                // Optionally render text exception
+                // If something breaks (e.g. file lock), we just show a blank/black screen
+                // rather than crashing Explorer.
             }
         }
     }
