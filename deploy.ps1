@@ -1,9 +1,12 @@
 # Run this script as Administrator on the target client computer
-$dllPath = "C:\utils\c64preview\C64PreviewHandler.dll"
-$sourcePath = ""\\TRUENASN5\center\C64\VSProjects\C64PreviewHandler\C64PreviewHandler\bin\Debug\C64PreviewHandler.dll""
+$dllname = "C64PreviewHandler.dll"
+
+$installPath = "C:\utils\c64preview\"
+$sourcePath = ""\\TRUENASN5\center\C64\VSProjects\C64PreviewHandler\C64PreviewHandler\bin\Debug\""
 
 Write-Host "--- Starting C64 Handler Deployment ---" -ForegroundColor Cyan
 
+$dllPath = $installPath + $dllname
 # 1. Unregister if it exists
 if (Test-Path $dllPath) {
     Write-Host "Unregistering old version..."
@@ -21,7 +24,7 @@ Start-Sleep -Seconds 2
 
 # 4. Copy new DLL
 Write-Host "Copying new DLL to destination..."
-Copy-Item -Path $sourcePath -Destination $dllPath -Force
+Copy-Item -Path $sourcePath + "*.dll" -Destination $installPath -Force
 
 # 5. Register new DLL
 Write-Host "Registering new version..."
