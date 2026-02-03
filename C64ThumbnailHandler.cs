@@ -54,9 +54,10 @@ namespace C64PreviewHandler
                 {
                     g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
                     g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                    g.DrawImage(fullImage, 0, 0, thumbWidth, thumbHeight);
 
                     // 1. Setup Fonts and Colors
-                    float fontSize = (float)(thumbHeight * 0.15);
+                    float fontSize = (float)(thumbHeight * 0.12);
                     Font f = new Font("Segoe UI", fontSize, FontStyle.Bold); // Bold, clean font
                     string label = "C64";
                     SizeF textSize = g.MeasureString(label, f);
