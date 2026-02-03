@@ -45,12 +45,33 @@ namespace C64PreviewHandler
 
                 if (fullImage == null) return null;
 
-                // Scale the image proportionally to the requested 'width'
+                // Create the final thumbnail surface
                 int thumbWidth = (int)width;
                 int thumbHeight = (int)(fullImage.Height * ((float)width / fullImage.Width));
+                Bitmap thumb = new Bitmap(thumbWidth, thumbHeight);
 
-                // Create the final thumbnail bitmap
-                return new Bitmap(fullImage, new Size(thumbWidth, thumbHeight));
+                using (Graphics g = Graphics.FromImage(thumb))
+                {
+                    // Draw the C64 image
+                    g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
+                    g.DrawImage(fullImage, 0, 0, thumbWidth, thumbHeight);
+
+                    // Draw a small "C64" label in the bottom-right corner
+                    string label = "C64";
+                    Font f = new Font("Arial", (float)(thumbHeight * 0.15), FontStyle.Bold); // Scalable font size
+                    SizeF textSize = g.MeasureString(label, f);
+
+                    // Draw a semi-transparent dark box behind the text for readability
+                    g.FillRectangle(new SolidBrush(Color.FromArgb(180, 0, 0, 0)),
+                                    thumbWidth - textSize.Width - 5,
+                                    thumbHeight - textSize.Height - 5,
+                                    textSize.Width + 5,
+                                    textSize.Height + 5);
+
+                    g.DrawString(label, f, Brushes.White, thumbWidth - textSize.Width - 2, thumbHeight - textSize.Height - 2);
+                }
+
+                return thumb;
             }
             catch
             {

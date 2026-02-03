@@ -183,11 +183,26 @@ namespace C64PreviewHandler
         private static unsafe void SetPixelUnsafe(byte* scan0, int x, int y, Color c)
         {
             if (x < 0 || x >= 320 || y < 0 || y >= 200) return;
+
+            byte r = c.R;
+            byte g = c.G;
+            byte b = c.B;
+
+            // SCOL64 Style Scanline Simulation:
+            // Every even line is full brightness, every odd line is dimmed.
+            // We bit-shift right by 1 (divide by 2) to darken the color efficiently.
+            if (y % 2 != 0)
+            {
+                r = (byte)(r >> 1);
+                g = (byte)(g >> 1);
+                b = (byte)(b >> 1);
+            }
+
             byte* pixel = scan0 + (y * 320 * 4) + (x * 4);
-            pixel[0] = c.B;
-            pixel[1] = c.G;
-            pixel[2] = c.R;
-            pixel[3] = 255;
+            pixel[0] = b;
+            pixel[1] = g;
+            pixel[2] = r;
+            pixel[3] = 255; // Alpha
         }
 
         private static Bitmap CreateErrorBitmap(string msg)
