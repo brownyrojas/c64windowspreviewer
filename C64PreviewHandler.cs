@@ -10,7 +10,7 @@ namespace C64PreviewHandler
     [PreviewHandler]
     [COMServerAssociation(AssociationType.ClassOfExtension, ".prg", ".bin")]
     [DisplayName("C64 Image Preview Handler")]
-    [Guid("D8F015C0-C4C4-49E0-80E2-5D6C23111972")]
+    [Guid("8B5B0F07-0414-4B7F-982F-9CBFB71F424A")]
     public class C64PreviewHandler : SharpPreviewHandler
     {
         protected override PreviewHandlerControl DoPreview()

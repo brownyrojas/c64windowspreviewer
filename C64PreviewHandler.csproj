@@ -53,6 +53,7 @@
     </Compile>
     <Compile Include="C64PreviewHandler.cs" />
     <Compile Include="C64Renderer.cs" />
+    <Compile Include="C64ThumbnailHandler.cs" />
     <Compile Include="Class1.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
