@@ -128,9 +128,9 @@ namespace C64PreviewHandler
 
         public static Bitmap RenderBin(byte[] data)
         {
-            if (data.Length < 10004) return CreateErrorBitmap("Invalid BIN Size");
+            if (data.Length < 10002 || data.Length > 10004) return CreateErrorBitmap("Unknown BIN Size");
 
-            int offset = 2;
+            int offset = (data.Length==10004 ? 2 : 0);
             var bitmap = GetChunk(data, offset, 8000); offset += 8000;
             var scr1 = GetChunk(data, offset, 1000); offset += 1000;
             var colram = GetChunk(data, offset, 1000); offset += 1000;

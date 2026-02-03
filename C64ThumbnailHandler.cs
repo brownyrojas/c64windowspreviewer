@@ -52,23 +52,49 @@ namespace C64PreviewHandler
 
                 using (Graphics g = Graphics.FromImage(thumb))
                 {
-                    // Draw the C64 image
                     g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
-                    g.DrawImage(fullImage, 0, 0, thumbWidth, thumbHeight);
+                    g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
-                    // Draw a small "C64" label in the bottom-right corner
+                    // 1. Setup Fonts and Colors
+                    float fontSize = (float)(thumbHeight * 0.15);
+                    Font f = new Font("Segoe UI", fontSize, FontStyle.Bold); // Bold, clean font
                     string label = "C64";
-                    Font f = new Font("Arial", (float)(thumbHeight * 0.15), FontStyle.Bold); // Scalable font size
                     SizeF textSize = g.MeasureString(label, f);
 
-                    // Draw a semi-transparent dark box behind the text for readability
-                    g.FillRectangle(new SolidBrush(Color.FromArgb(180, 0, 0, 0)),
-                                    thumbWidth - textSize.Width - 5,
-                                    thumbHeight - textSize.Height - 5,
-                                    textSize.Width + 5,
-                                    textSize.Height + 5);
+                    // Commodore Rainbow Colors
+                    Color[] rainbow = {
+                                        Color.FromArgb(255, 32, 32),   // Red
+                                        Color.FromArgb(255, 160, 32),  // Orange
+                                        Color.FromArgb(255, 224, 32),  // Yellow
+                                        Color.FromArgb(0, 160, 64),    // Green
+                                        Color.FromArgb(32, 96, 255)    // Blue
+                                    };
 
-                    g.DrawString(label, f, Brushes.White, thumbWidth - textSize.Width - 2, thumbHeight - textSize.Height - 2);
+                    // 2. Calculate Layout positions
+                    float margin = 5;
+                    float stripeWidth = fontSize * 0.8f;
+                    float stripeHeight = textSize.Height / rainbow.Length;
+
+                    // Total width of the badge (Stripes + Gap + Text)
+                    float badgeWidth = stripeWidth + 4 + textSize.Width;
+                    float xStart = thumbWidth - badgeWidth - margin;
+                    float yStart = thumbHeight - textSize.Height - margin;
+
+                    // 3. Draw semi-transparent background plate for contrast
+                    g.FillRectangle(new SolidBrush(Color.FromArgb(160, 0, 0, 0)),
+                                    xStart - 4, yStart - 2, badgeWidth + 8, textSize.Height + 4);
+
+                    // 4. Draw the Rainbow Stripes on the LEFT side of the text
+                    for (int i = 0; i < rainbow.Length; i++)
+                    {
+                        using (Brush b = new SolidBrush(rainbow[i]))
+                        {
+                            g.FillRectangle(b, xStart, yStart + (i * stripeHeight), stripeWidth, stripeHeight);
+                        }
+                    }
+
+                    // 5. Draw the "C64" Text
+                    g.DrawString(label, f, Brushes.White, xStart + stripeWidth + 2, yStart);
                 }
 
                 return thumb;
