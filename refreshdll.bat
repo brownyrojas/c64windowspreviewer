@@ -1,3 +1,4 @@
+:: This file is excluded since deploy.ps1 already takes care of installing 
 @echo off
 :: 1. Unregister the old DLL
 C:\Windows\Microsoft.NET\Framework64\v4.0.30319\regasm.exe /u "C:\utils\c64preview\C64PreviewHandler.dll"
