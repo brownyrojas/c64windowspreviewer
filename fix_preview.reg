@@ -1,0 +1,5 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Approved]
+"{8B5B0F07-0414-4B7F-982F-9CBFB71F424A}"="C64 Preview Handler"
+"{065795D5-E60B-4A50-9D93-5CA9BDFAC7B6}"="C64 Thumbnail Handler"

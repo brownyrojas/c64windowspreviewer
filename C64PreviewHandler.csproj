@@ -58,6 +58,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="deploy.ps1" />
+    <None Include="fix_preview.reg" />
     <None Include="packages.config" />
     <None Include="readme.md" />
   </ItemGroup>
