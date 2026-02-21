@@ -50,6 +50,17 @@ namespace C64PreviewHandler
                 {
                     bmp = C64Renderer.RenderBin(data);
                 }
+                else if (ext == ".koa" || ext == ".kla")
+                {
+                    // Koala Painter files
+                    bmp = C64Renderer.RenderKoa(data);
+                }
+                else
+                {
+                    // Fallback: some streams or files may lack extensions; try Koala size detection
+                    if (data.Length == 10001 || data.Length == 10003)
+                        bmp = C64Renderer.RenderKoa(data);
+                }
 
                 if (bmp != null)
                 {

@@ -126,6 +126,61 @@ namespace C64PreviewHandler
             return finalImg;
         }
 
+        // Koala Painter (.koa / .kla) renderer
+        // Koala canonical sizes: 8000 (bitmap) + 1000 (screen) + 1000 (color) + 1 (bg) = 10001 bytes
+        // Some files include a 2-byte load address (PRG wrapper) -> 10003 bytes
+        public static Bitmap RenderKoa(byte[] data)
+        {
+            if (data.Length != 10001 && data.Length != 10003) return CreateErrorBitmap("Unknown KOA Size");
+
+            int offset = (data.Length == 10003 ? 2 : 0);
+            var bitmap = GetChunk(data, offset, 8000); offset += 8000;
+            var scr1 = GetChunk(data, offset, 1000); offset += 1000;
+            var colram = GetChunk(data, offset, 1000); offset += 1000;
+            byte bgIndex = data[offset];
+
+            Bitmap finalImg = new Bitmap(320, 200);
+            BitmapData bmpData = finalImg.LockBits(new Rectangle(0, 0, 320, 200), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+
+            int ptrRead = 0;
+            unsafe
+            {
+                byte* ptr = (byte*)bmpData.Scan0;
+
+                for (int yb = 0; yb < 25; yb++)
+                {
+                    for (int xb = 0; xb < 40; xb++)
+                    {
+                        int idx = yb * 40 + xb;
+                        Color c0 = C64Palette.Pepto[bgIndex & 0xF];
+                        Color c1 = C64Palette.Pepto[(scr1[idx] >> 4) & 0xF];
+                        Color c2 = C64Palette.Pepto[scr1[idx] & 0xF];
+                        Color c3 = C64Palette.Pepto[colram[idx] & 0xF];
+                        Color[] pals = { c0, c1, c2, c3 };
+
+                        for (int y = 0; y < 8; y++)
+                        {
+                            byte byteVal = bitmap[ptrRead++];
+                            for (int p = 0; p < 4; p++)
+                            {
+                                int pixelBits = (byteVal >> ((3 - p) * 2)) & 3;
+                                Color color = pals[pixelBits];
+
+                                int px = (xb * 4 + p) * 2;
+                                int py = yb * 8 + y;
+
+                                SetPixelUnsafe(ptr, px, py, color);
+                                SetPixelUnsafe(ptr, px + 1, py, color);
+                            }
+                        }
+                    }
+                }
+            }
+
+            finalImg.UnlockBits(bmpData);
+            return finalImg;
+        }
+
         public static Bitmap RenderBin(byte[] data)
         {
             if (data.Length < 10002 || data.Length > 10004) return CreateErrorBitmap("Unknown BIN Size");

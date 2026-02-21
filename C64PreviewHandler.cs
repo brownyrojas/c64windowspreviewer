@@ -8,7 +8,8 @@ namespace C64PreviewHandler
     [ComVisible(true)]
     // This attribute was missing and is required for RegAsm to work:
     [PreviewHandler]
-    [COMServerAssociation(AssociationType.ClassOfExtension, ".prg", ".bin")]
+    // Also handle Koala files (.koa, .kla)
+    [COMServerAssociation(AssociationType.ClassOfExtension, ".prg", ".bin", ".koa", ".kla")]
     [DisplayName("C64 Image Preview Handler")]
     [Guid("8B5B0F07-0414-4B7F-982F-9CBFB71F424A")]
     public class C64PreviewHandler : SharpPreviewHandler

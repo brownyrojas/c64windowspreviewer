@@ -8,7 +8,8 @@ using System.IO;
 namespace C64PreviewHandler
 {
     [ComVisible(true)]
-    [COMServerAssociation(AssociationType.ClassOfExtension, ".prg", ".bin")]
+    // Include Koala extensions so Explorer will invoke our handler for .koa/.kla files
+    [COMServerAssociation(AssociationType.ClassOfExtension, ".prg", ".bin", ".koa", ".kla")]
     [Guid("065795D5-E60B-4A50-9D93-5CA9BDFAC7B6")]
     public class C64ThumbnailHandler : SharpThumbnailHandler
     {
@@ -30,17 +31,22 @@ namespace C64PreviewHandler
 
                 Bitmap fullImage = null;
 
-                // C64 Logic: 
-                // A .prg file is typically 15146 bytes (for Koala) 
-                // A .bin file is typically 10004 bytes.
-                // We use your existing renderer logic.
-                if (data.Length >= 15000)
+                // Detect Koala by canonical file sizes (10001 raw, 10003 with 2-byte load address)
+                if (data.Length == 10001 || data.Length == 10003)
                 {
-                    fullImage = C64Renderer.RenderPrg(data);
+                    fullImage = C64Renderer.RenderKoa(data);
                 }
-                else if (data.Length >= 10000)
+                else
                 {
-                    fullImage = C64Renderer.RenderBin(data);
+                    // Fallback to existing size-based heuristics
+                    if (data.Length >= 15000)
+                    {
+                        fullImage = C64Renderer.RenderPrg(data);
+                    }
+                    else if (data.Length >= 10000)
+                    {
+                        fullImage = C64Renderer.RenderBin(data);
+                    }
                 }
 
                 if (fullImage == null) return null;
