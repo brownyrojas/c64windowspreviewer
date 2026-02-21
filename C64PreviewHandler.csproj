@@ -62,6 +62,7 @@
     <None Include="LICENSE" />
     <None Include="packages.config" />
     <None Include="readme.md" />
+    <None Include="scol64_Bin.md" />
     <None Include="third_party\SHARPSHELL_LICENSE.md" />
   </ItemGroup>
   <ItemGroup>

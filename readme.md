@@ -54,11 +54,55 @@ Development notes
 - The code uses `unsafe` blocks to write pixels directly into a `Bitmap` for performance. Build with the project option to allow unsafe code.
 - Keep `RenderPrg` and `RenderBin` intact — these are intentionally preserved to support legacy file layouts.
 
+Format details (what this project decodes)
+--------------------------------------
+This project implements rendering for three C64 image/layout styles commonly found in archives and artwork collections. Below are their key characteristics and how this handler detects them.
+
+- SCOL64 (CTG / "Scol")
+  - Purpose: A structured C64 format that uses a standard multicolor bitmap plus a dedicated sprite layer to increase color variety per 8x8 block.
+  - Layout (canonical):
+    - Bitmap: 8,000 bytes
+    - Screen RAM: 1,000 bytes
+    - Color RAM: 1,000 bytes
+    - Sprite data: 5,120 bytes (80 sprites × 64 bytes)
+    - Color block / common colors: 24 bytes
+    - Total (canonical content): ~15,144 bytes (plus optional 2‑byte PRG load header when wrapped)
+  - Visual model: Global background + 2 multicolor registers + per‑cell color; sprite overlay gives an additional colour allowing up to 5 visible colours in some 8×8 blocks.
+  - Typical distribution: Often packaged as a `.prg` (PRG wrapper) containing a 2‑byte load address followed by the full SCOL payload; the project `RenderPrg` expects that wrapped form (PRG size ~15,146 bytes in this codebase).
+
+- Koala Painter (`.koa`, `.kla`)
+  - Purpose: Very common C64 paint format (Koala Painter) used for single images and galleries.
+  - Layout (canonical Koala):
+    - Bitmap: 8,000 bytes
+    - Screen RAM: 1,000 bytes
+    - Color RAM: 1,000 bytes
+    - Background color: 1 byte
+    - Total raw size: 10,001 bytes
+  - PRG wrapping: Koala files are sometimes stored with a 2‑byte load address (PRG wrapper). In that case the full file size becomes 10,003 bytes.
+  - Detection: this project supports both raw Koala (10001 bytes) and PRG‑wrapped Koala (10003 bytes) via `RenderKoa`. The thumbnail handler also recognizes these canonical sizes.
+  - Idiosyncrasy: Because both raw and PRG‑wrapped variants are in circulation, file extension alone is not always reliable; the handler therefore accepts the canonical raw sizes and the optional 2‑byte header form.
+
+- BIN (raw binary)
+  - Purpose: Generic raw data container. On the C64/Bare metal dev workflows, `.bin` commonly holds raw data used by assemblers or tooling and typically does not include a 2‑byte load address.
+  - Usage here: Many Koala viewers historically distributed raw Koala content in `.bin` files (8000+1000+1000+1 = 10001 bytes). In other contexts `.bin` is just raw bitmap/screen data without header.
+  - Detection & behavior in this project: Existing `RenderBin` logic is retained to render typical raw Koala/BIN payloads. Historically there is ambiguity in file lengths; this project preserves the original BIN handling to avoid breaking legacy expectations.
+
+PRG (2‑byte load address) note
+--------------------------------
+- The Commodore 64 PRG file convention prepends a 2‑byte little‑endian load address to the payload. Many archival files use a PRG wrapper so they can be loaded directly into C64 memory. Because some formats (SCOL/Koala) exist both as raw payloads and PRG‑wrapped payloads, code that wants to be robust should:
+  - Accept both the raw canonical size and the canonical size + 2 (for the PRG header), and
+  - Prefer implicit detection by size/content rather than only by file extension, since extensions are not always preserved in archives.
+
+Notes for maintainers
+--------------------
+- This handler intentionally preserves the original `RenderPrg` and `RenderBin` behaviors so existing deployments relying on those size checks remain compatible.
+- If you add support for more C64 formats later (e.g., sprite‐only dumps, charset graphics, or disk image extraction), add clear detection heuristics (extension + size + magic bytes) and list them here.
+
+
+
+
 Contributing
 - Fork, create a feature branch, and open a pull request. Provide sample test files if you add or change supported formats.
-
-License
-- Add your chosen license here or in a `LICENSE` file.
 
 License
 - This project is released under the GNU General Public License v3.0 (GPLv3). See the `LICENSE` file in the repository for the full text.
