@@ -1,4 +1,8 @@
-﻿using System;
+﻿// Copyright (C) 2026 Ruben Rojas
+// This file is part of C64 Windows Previewer and is licensed under GPLv3.
+// Repository: https://github.com/brownyrojas/c64windowspreviewer
+
+using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;

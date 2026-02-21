@@ -1,10 +1,14 @@
-﻿using System.Drawing;
+﻿// Copyright (C) 2026 Ruben Rojas
+// This file is part of C64 Windows Previewer and is licensed under GPLv3.
+// Repository: https://github.com/brownyrojas/c64windowspreviewer
+
+using System.Drawing;
 
 namespace C64PreviewHandler
 {
     public static class C64Palette
     {
-        // Pepto Palette from your JS code
+        // Pepto Palette
         public static readonly Color[] Pepto = new Color[]
         {
             ColorTranslator.FromHtml("#000000"), // 0: Black

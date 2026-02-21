@@ -1,4 +1,8 @@
-﻿using System;
+﻿// Copyright (C) 2026 Ruben Rojas
+// This file is part of C64 Windows Previewer and is licensed under GPLv3.
+// Repository: https://github.com/brownyrojas/c64windowspreviewer
+
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 
@@ -243,7 +247,7 @@ namespace C64PreviewHandler
             byte g = c.G;
             byte b = c.B;
 
-            // SCOL64 Style Scanline Simulation:
+            // Scanline Simulation:
             // Every even line is full brightness, every odd line is dimmed.
             // We bit-shift right by 1 (divide by 2) to darken the color efficiently.
             if (y % 2 != 0)

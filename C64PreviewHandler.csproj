@@ -59,8 +59,10 @@
   <ItemGroup>
     <None Include="deploy.ps1" />
     <None Include="fix_preview.reg" />
+    <None Include="LICENSE" />
     <None Include="packages.config" />
     <None Include="readme.md" />
+    <None Include="third_party\SHARPSHELL_LICENSE.md" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="C64PreviewControl.resx">
